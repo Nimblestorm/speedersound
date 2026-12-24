@@ -10,7 +10,7 @@
 // stale-while-revalidate within a version, so a config tweak without a
 // version bump still arrives on the next online open; the page asks with
 // 'check-update' once it is listening.
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const CACHE = `speeder-${VERSION}`;
 const PRECACHE = [
   './',
@@ -18,6 +18,10 @@ const PRECACHE = [
   './app.js',
   './audio.js',
   './config.js',
+  './greebles/ashfall.svg',
+  './greebles/blackmarket.svg',
+  './greebles/curfew.svg',
+  './greebles/salvage.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -27,6 +31,8 @@ const PRECACHE = [
   './motion.js',
   './sensors.js',
   './silence.m4a',
+  './skins.css',
+  './skins.js',
   './sounds/0.2.0/accel.m4a',
   './sounds/0.2.0/boost-1.m4a',
   './sounds/0.2.0/boost-2.m4a',

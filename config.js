@@ -1,5 +1,5 @@
 // Speeder Sound: all tunables in one place. Speeds are metres per second.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 // Metres per second per display unit.
 export const UNITS = { mph: 0.44704, kmh: 0.277778 };
@@ -91,4 +91,5 @@ export const STORAGE = {
   learnedMax: 'speeder.learnedMax',
   units: 'speeder.units',
   setupDone: 'speeder.setupDone',
+  skin: 'speeder.skin',
 };

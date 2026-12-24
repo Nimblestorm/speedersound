@@ -1,7 +1,8 @@
 // Speeder Sound: state machine (Controller) and DOM wiring (main).
 import { VERSION, DEFAULTS, STORAGE } from './config.js';
 import { SpeedModel, EventDetector, TopSpeedLearner, makeCalibration, projectForward } from './motion.js';
-import { formatSpeed, statusText, buildReport, isIOS } from './ui.js';
+import { formatSpeed, statusText, statusLamps, buildReport, isIOS } from './ui.js';
+import { SKINS, skinById } from './skins.js';
 
 const noWake = { mode: 'none', async acquire() { return 'none'; }, async release() {} };
 const errMsg = (e) => (e && e.message) || String(e);
@@ -365,11 +366,19 @@ async function main() {
   // --- main screen
   const power = $('power'), speed = $('speed'), units = $('units'), fill = $('fill'), status = $('status'), update = $('update');
   $('version').textContent = `v${VERSION}`;
+  const app = $('app'), lamps = $('lamps');
   const renderStatus = () => {
-    status.replaceChildren(...c.statusLines().map((l) => { const d = document.createElement('div'); d.textContent = l; return d; }));
+    status.replaceChildren(...c.statusLines().map((l) => {
+      const d = document.createElement('div'); d.textContent = l;
+      if (l.startsWith('Check') || l.startsWith('Sound: failed') || l.startsWith('Sound: interrupted')) d.className = 'alert';   // skins show only these
+      return d;
+    }));
+    lamps.replaceChildren(...statusLamps(c.status).map(({ label, state }) => {
+      const d = document.createElement('span'); d.className = 'lamp'; d.dataset.state = state; d.textContent = label; return d;
+    }));
     if (c.status.gpsError) { const d = document.createElement('div'); d.className = 'warn'; d.textContent = c.status.gpsError; status.appendChild(d); }
   };
-  const renderPower = () => { power.textContent = c.running ? 'OFF' : 'ON'; power.classList.toggle('on', c.running); };
+  const renderPower = () => { power.textContent = c.running ? 'OFF' : 'ON'; power.classList.toggle('on', c.running); app.dataset.power = c.running ? 'on' : 'off'; };
   // Not disabled during the fades: running flips synchronously, and ON
   // during the shutdown fade is a supported restart.
   power.onclick = async () => {
@@ -389,6 +398,7 @@ async function main() {
       lastDom = t;
       speed.textContent = formatSpeed(r.speed, c.units);
       fill.style.width = `${Math.round(r.throttle * 100)}%`;
+      app.style.setProperty('--throttle', r.throttle.toFixed(3));
       renderStatus();
     }
     requestAnimationFrame(frame);
@@ -426,6 +436,28 @@ async function main() {
     catch { const r = document.createRange(); r.selectNodeContents(report); getSelection().removeAllRanges(); getSelection().addRange(r); $('copyreport').textContent = 'Select and copy'; }
     setTimeout(() => { $('copyreport').textContent = 'Copy report'; }, 2000);
   };
+
+  // --- skins
+  const skins = $('skins'), skinList = $('skinlist');
+  const applySkin = (id) => {
+    const skin = skinById(id);
+    if (skin.id === 'classic') delete document.documentElement.dataset.skin;
+    else document.documentElement.dataset.skin = skin.id;
+    document.querySelector('meta[name="theme-color"]').content = skin.theme;
+    for (const b of skinList.children) b.setAttribute('aria-pressed', String(b.dataset.id === skin.id));
+  };
+  skinList.replaceChildren(...SKINS.map((s) => {
+    const b = document.createElement('button'), swatch = document.createElement('i');
+    const text = document.createElement('span'), name = document.createElement('b'), note = document.createElement('small');
+    b.className = 'skin'; b.dataset.id = s.id; swatch.style.background = s.swatch;
+    name.textContent = s.name; note.textContent = s.note;
+    text.append(name, note); b.append(swatch, text);
+    b.onclick = () => { store.saveJSON(STORAGE.skin, s.id); applySkin(s.id); };
+    return b;
+  }));
+  applySkin(store.loadJSON(STORAGE.skin, null));
+  $('showskins').onclick = () => { skins.hidden = false; };
+  $('closeskins').onclick = () => { skins.hidden = true; showSetup(false); };
 
   // --- calibrate overlay
   const calibOv = $('calib'), calibTitle = $('calibTitle'), calibText = $('calibText'), calibNext = $('calibNext'), calibCancel = $('calibCancel');

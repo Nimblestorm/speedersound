@@ -1,0 +1,290 @@
+/* Skins. "classic" sets no data-skin attribute, so app.css alone draws it. */
+#lamps, #deco { display: none; }
+#skinlist { display: flex; flex-direction: column; gap: 10px; }
+.skin { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 14px;
+  border-radius: 12px; background: var(--panel); text-align: left; flex: none; }
+.skin i { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+.skin b { display: block; font-size: 20px; }
+.skin small { color: var(--muted); font-size: 14px; }
+.skin[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* ---------------- shared by every skin ---------------- */
+:where([data-skin]) #app {
+  display: grid; position: relative; isolation: isolate; gap: 10px 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+:where([data-skin]) #deco { display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+:where([data-skin]) #deco i { position: absolute; display: block; }
+:where([data-skin]) footer { display: contents; }
+:where([data-skin]) #lamps { display: flex; grid-area: lamps; justify-content: space-around; align-items: center; }
+.lamp { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.lamp::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #333; border: 2px solid var(--muted); }
+.lamp[data-state="ok"]::before { background: #4ddc7a; }
+.lamp[data-state="warn"]::before { background: #ffb347; }
+.lamp[data-state="bad"]::before { background: #ff4a3a; box-shadow: 0 0 8px #ff4a3a; }
+:where([data-skin]) header#status { grid-area: alert; min-height: 1.4em; text-align: center; font-size: 13px; font-weight: 700; }
+:where([data-skin]) header#status div:not(.warn, .alert) { display: none; }
+:where([data-skin]) header#status .alert { color: var(--warn); }
+:where([data-skin]) main { grid-area: screen; min-width: 0; }
+:where([data-skin]) #speed { font-size: min(28vw, 16vh); }
+:where([data-skin]) #units { font-size: 15px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+:where([data-skin]) .bar { width: 82%; height: 16px; margin-top: 12px; border-radius: 2px; flex: none;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 16px);
+          mask: repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 16px); }
+:where([data-skin]) #power { grid-area: power; }
+:where([data-skin]) #calibrate { grid-area: cal; }
+:where([data-skin]) #help { grid-area: help; position: relative; top: auto; right: auto; }
+:where([data-skin]) .big { min-height: 84px; }
+:where([data-skin]) .overlay .big { flex: none; }
+:where([data-skin]) #update { z-index: 2; }
+
+/* ---------------- 1. Scout Deck: the console on top of the 74-Z ---------------- */
+:root[data-skin="scout"] { --bg: #4a352a; --panel: #2b211b; --text: #ecdfd2; --muted: #bda996; --accent: #ffb347; --warn: #ffb0a0; }
+[data-skin="scout"] body { background: linear-gradient(90deg, #3a271e, #6b4a37 30%, #7a5741 50%, #6b4a37 70%, #3a271e); }
+[data-skin="scout"] #app { grid-template-areas:
+  "lamps lamps lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  "cal cal power power help help" "deco deco deco deco deco deco"; padding-bottom: 28px; align-items: center; }
+[data-skin="scout"] main { align-self: stretch; background: #14100d; border: 3px solid #2b1d16; color: #ffb347;
+  border-radius: 40% 40% 10px 10px / 16% 16% 10px 10px; box-shadow: 0 0 0 2px #a98a74; }
+[data-skin="scout"] #units { color: #ecdfd2; }
+[data-skin="scout"] .bar { background: #261c15; }
+/* black knurled dials */
+[data-skin="scout"] #power, [data-skin="scout"] #calibrate, [data-skin="scout"] #help {
+  position: relative; justify-self: center; width: 100%; height: auto; aspect-ratio: 1; min-height: 0; margin-bottom: 26px;
+  border-radius: 50%; font-size: 0;
+  background: radial-gradient(circle, #4a4845 0, #22211f 55%, #0c0c0b 57%, transparent 58%),
+    repeating-conic-gradient(#5a5853 0 5deg, #111 5deg 10deg);
+  box-shadow: 0 0 0 5px #241a14, 0 0 0 7px #a98a74, 5px 14px 12px #0008; }
+[data-skin="scout"] #power { max-width: min(36vw, 18vh); }
+[data-skin="scout"] #calibrate, [data-skin="scout"] #help { max-width: min(20vw, 11vh); }
+[data-skin="scout"] #power::before, [data-skin="scout"] #calibrate::before, [data-skin="scout"] #help::before {
+  content: ''; position: absolute; left: 46%; top: 12%; width: 8%; height: 30%; border-radius: 4px; background: #f2ecdc;
+  transform-origin: 50% 127%; transition: transform .25s cubic-bezier(.3, 1.6, .6, 1); }
+[data-skin="scout"] #power::before { transform: rotate(-45deg); }
+[data-skin="scout"] #power.on::before { transform: rotate(45deg); background: #ff6a45; }
+[data-skin="scout"] #power::after, [data-skin="scout"] #calibrate::after, [data-skin="scout"] #help::after {
+  position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 12px; font-size: 13px; letter-spacing: .12em; white-space: nowrap; }
+[data-skin="scout"] #power::after { content: 'OFF \25C2  TURN'; }
+[data-skin="scout"] #power.on::after { content: 'ENGINE ON'; color: #ff8a6a; }
+[data-skin="scout"] #calibrate::after { content: 'CALIBRATE'; }
+[data-skin="scout"] #help::after { content: 'SETUP ?'; }
+/* riveted plate: vent slits, a recessed engine lamp strip and a hex grille, all flat so none looks pressable */
+[data-skin="scout"] #deco { position: static; grid-area: deco; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  height: min(13vh, 108px); padding: 0 22px; border-radius: 4px; border: 2px solid #a98a74; overflow: visible;
+  background: radial-gradient(circle at 8px 8px, #1c130e 3px, transparent 4px) 0 0 / 30px 100% repeat-x, #5b3d2d; }
+[data-skin="scout"] #deco i { position: relative; }
+[data-skin="scout"] #deco i:nth-child(1) { width: 66px; height: 40px; background: repeating-linear-gradient(#170f0a 0 5px, transparent 5px 11.6px); }
+[data-skin="scout"] #deco i:nth-child(2) { flex: 1; height: 12px; border: 2px solid #241a14; background: repeating-linear-gradient(90deg, #4a130e 0 14px, #241a14 14px 17px); }
+[data-skin="scout"] #app[data-power="on"] #deco i:nth-child(2) { background: repeating-linear-gradient(90deg, #ff5a36 0 14px, #241a14 14px 17px); }
+[data-skin="scout"] #deco i:nth-child(3) { width: 56px; height: 50px; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  background: radial-gradient(circle, #120c08 2px, transparent 3px) 0 0 / 8px 8px, #8a6e5a; }
+
+/* ---------------- 2. Strut Gauge: the round white gauge at the strut joint ---------------- */
+:root[data-skin="gauge"] { --bg: #4a3a30; --panel: #2a211c; --text: #efe6d8; --muted: #c0ae9a; --accent: #e8b06a; --warn: #ffb0a0; }
+[data-skin="gauge"] body { background: linear-gradient(170deg, #7a5f4c, #56433a 55%, #32261f); }
+[data-skin="gauge"] #app { grid-template-areas:
+  "lamps lamps lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  ". . . . . ." "cal cal power power help help"; padding-bottom: 40px; align-items: center; }
+/* braided hose across the hull */
+[data-skin="gauge"] #deco i:nth-child(1) { left: -20%; right: 38%; top: 68%; height: 130px; border-top: 12px dotted #b8bbbd; border-radius: 50%; transform: rotate(14deg); }
+[data-skin="gauge"] #deco i:nth-child(2) { right: -14%; top: 66%; width: 52%; height: 22px; transform: rotate(-32deg);
+  background: repeating-linear-gradient(90deg, #c9c6bd 0 5px, #3b3833 5px 11px); border-radius: 8px; }
+[data-skin="gauge"] main { position: relative; align-self: center; justify-self: center; width: min(90vw, 50vh); aspect-ratio: 1;
+  border-radius: 50%; color: #1b1916; border: 14px solid #8f8d85; box-shadow: 0 0 0 4px #2a2925, 8px 18px 24px #0008;
+  background: radial-gradient(circle, #efece2 0 63%, transparent 64%),
+    repeating-conic-gradient(from 224deg, #222 0 2deg, #efece2 2deg 27deg); }
+[data-skin="gauge"] main::before { content: ''; position: absolute; left: calc(50% - 3px); top: 5%; width: 6px; height: 45%;
+  background: linear-gradient(#c0261b 0 70%, transparent 70%); border-radius: 3px; transform-origin: 50% 100%;
+  transform: rotate(calc(var(--throttle, 0) * 270deg - 135deg)); transition: transform .15s linear; }
+[data-skin="gauge"] #speed { position: relative; font-size: min(22vw, 12vh); margin-top: 14%; padding: 0 .2em; min-width: 1.6em;
+  text-align: center; background: #8e1c14; color: #fff; border-radius: 8px; }
+[data-skin="gauge"] .bar { display: none; }
+[data-skin="gauge"] #units { position: relative; }
+
+/* dial buttons for the gauge skin */
+[data-skin="gauge"] #power, [data-skin="gauge"] #calibrate, [data-skin="gauge"] #help {
+  position: relative; justify-self: center; width: 100%; max-width: 15vh; height: auto; aspect-ratio: 1; min-height: 0;
+  border-radius: 50%; border: 6px solid #8f8d85; box-shadow: 0 0 0 3px #2a2925, 4px 10px 12px #0007;
+  background: radial-gradient(circle, #6b6962, #25241f); font-size: 24px; }
+[data-skin="gauge"] #calibrate, [data-skin="gauge"] #help { width: 80%; }
+[data-skin="gauge"] #power.on { background: radial-gradient(circle, #ff8a5c, #8e1c14); }
+[data-skin="gauge"] #calibrate { font-size: 0; }
+[data-skin="gauge"] #calibrate::after { content: 'CAL'; font-size: 18px; }
+
+/* ---------------- 3. Lever Cluster: knob-topped posts that lean with speed ---------------- */
+:root[data-skin="levers"] { --bg: #33352c; --panel: #22241e; --text: #e6e3d3; --muted: #a3a48f; --accent: #ffb347; --warn: #ff8a70; }
+[data-skin="levers"] body { background: linear-gradient(#55574a, #33352c 60%, #1d1e19); }
+[data-skin="levers"] #app { grid-template-areas:
+  "lamps lamps lamps lamps lamps help" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  "deco deco deco deco deco deco" "power power power power cal cal";
+  grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 1fr) auto; padding-bottom: 28px; }
+[data-skin="levers"] #help { justify-self: end; border-radius: 50%; }
+[data-skin="levers"] main { background: #10110c; border: 3px solid #8a8b75; color: #ffb347;
+  clip-path: polygon(8% 0, 92% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); }
+[data-skin="levers"] .bar { background: #24251c; }
+[data-skin="levers"] #deco { position: static; grid-area: deco; display: flex; justify-content: space-around; align-items: flex-end;
+  padding: 0 6px 14px; overflow: visible; border-bottom: 3px double #e5e0d2aa; }
+[data-skin="levers"] #deco i { position: relative; width: 20px; height: 62%; border-radius: 4px; transform-origin: 50% 100%;
+  background: linear-gradient(90deg, #222, #b5b3aa 40%, #2a2a28); transition: transform .15s linear;
+  transform: rotate(calc(var(--throttle, 0) * 44deg - 22deg)); }
+[data-skin="levers"] #deco i:nth-child(2) { height: 80%; }
+[data-skin="levers"] #deco i::before { content: ''; position: absolute; left: -17px; top: -26px; width: 54px; height: 34px; border-radius: 10px;
+  background: linear-gradient(90deg, #333, #c9c7bd 40%, #35342f); border: 2px solid #151513; box-sizing: border-box; }
+[data-skin="levers"] #deco i::after { content: ''; position: absolute; left: -6px; top: 46%; width: 32px; height: 12px; background: #222; border-radius: 3px; }
+[data-skin="levers"] #power, [data-skin="levers"] #calibrate { border-radius: 14px; background: #2b2d25; border: 3px solid #8a8b75; }
+[data-skin="levers"] #power { position: relative; }
+[data-skin="levers"] #power::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 14px; vertical-align: -3px;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d0604c, #5a100a); }
+[data-skin="levers"] #power.on::before { background: radial-gradient(circle at 35% 30%, #fff0d0, #ff3b1f); box-shadow: 0 0 16px 6px #ff4a28; }
+[data-skin="levers"] #calibrate { font-size: 0; color: #ffb347; }
+[data-skin="levers"] #calibrate::after { content: 'CALIB'; font-size: 22px; }
+
+/* ---------------- 4. Scout Trooper: white armour and black visor ---------------- */
+:root[data-skin="trooper"] { --bg: #e9e9e4; --panel: #cfcfc8; --text: #15171a; --muted: #55584f; --accent: #15171a; --warn: #a4140a; color-scheme: light; }
+[data-skin="trooper"] body { background: linear-gradient(#fbfbf7, #d8d8d1); }
+[data-skin="trooper"] #app { grid-template-areas:
+  "help help lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  "cal cal cal cal cal cal" "power power power power power power"; padding-bottom: 28px; }
+[data-skin="trooper"] #help { justify-self: start; border-radius: 50%; background: #15171a; color: #fff; }
+[data-skin="trooper"] main { color: #f4f4ef; background: #0d0f10; margin: 4% 0; border: 10px solid #fff;
+  border-radius: 44% 44% 22% 22% / 22% 22% 40% 40%; box-shadow: 0 0 0 3px #15171a, 0 14px 18px #0003; }
+[data-skin="trooper"] #units { color: #9fd8c8; }
+[data-skin="trooper"] .bar { width: 66%; background: #24292a; }
+[data-skin="trooper"] #fill { background: #9fd8c8; }
+[data-skin="trooper"] #calibrate { justify-self: center; width: 64%; min-height: 64px; border-radius: 8px; font-size: 22px;
+  background: #15171a; color: #fff; }
+[data-skin="trooper"] #power { border-radius: 16px 16px 48px 48px; background: #fff; color: #15171a; border: 4px solid #15171a;
+  min-height: 116px; box-shadow: inset 0 -10px 0 #c8c8c0; }
+[data-skin="trooper"] #power.on { background: #15171a; color: #fff; box-shadow: inset 0 -10px 0 #3a3d40; }
+
+/* ---------------- 5. Republic Recon: BARC speeder, white with red stripes ---------------- */
+:root[data-skin="recon"] { --bg: #d9d5c9; --panel: #bdb8aa; --text: #23211d; --muted: #5f5a50; --accent: #a3221a; --warn: #a3221a; color-scheme: light; }
+[data-skin="recon"] body { background: linear-gradient(90deg, #cbc6b8, #ece9df 50%, #cbc6b8); }
+[data-skin="recon"] #app { grid-template-areas:
+  "lamps lamps lamps lamps lamps help" "alert alert alert alert alert alert" "deco screen screen screen screen screen"
+  "deco cal cal cal cal cal" "deco power power power power power"; grid-template-columns: repeat(6, minmax(0, 1fr)); padding-bottom: 28px; }
+[data-skin="recon"] body::before { content: ''; position: fixed; top: 0; bottom: 0; right: 0; width: 12px; background: #a3221a; }
+[data-skin="recon"] #help { justify-self: end; border-radius: 4px; background: #a3221a; color: #fff; }
+[data-skin="recon"] #deco { position: static; grid-area: deco; display: flex; }
+[data-skin="recon"] #deco i:nth-child(1) { position: relative; flex: 1; border: 3px solid #23211d; border-radius: 6px; background: #23211d; overflow: hidden; }
+[data-skin="recon"] #deco i:nth-child(1)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--throttle, 0) * 100%);
+  background: repeating-linear-gradient(0deg, #e0402f 0 14px, #23211d 14px 18px); transition: height .12s linear; }
+[data-skin="recon"] #deco i:nth-child(n+2) { display: none; }
+[data-skin="recon"] main { background: #23211d; color: #fff; border-top: 14px solid #a3221a; border-radius: 4px 40px 4px 4px; }
+[data-skin="recon"] #speed { font-size: min(27vw, 16vh); }
+[data-skin="recon"] .bar { display: none; }
+[data-skin="recon"] #calibrate { border-radius: 4px; background: #bdb8aa; color: #23211d; border-left: 14px solid #a3221a; font-size: 24px; min-height: 72px; }
+[data-skin="recon"] #power { border-radius: 4px 4px 40px 4px; background: #a3221a; color: #fff; min-height: 110px; }
+[data-skin="recon"] #power.on { background: #23211d; box-shadow: inset 0 0 0 5px #e0402f; }
+
+/* ---------------- 6. Sith Racer: black and crimson ---------------- */
+:root[data-skin="sith"] { --bg: #0b0607; --panel: #1d0d10; --text: #ffe1de; --muted: #b0706c; --accent: #ff2a2a; --warn: #ffb347; }
+[data-skin="sith"] body { background: radial-gradient(circle at 50% 38%, #3a0a0d, #0b0607 70%); }
+[data-skin="sith"] #app { grid-template-areas:
+  "help lamps lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  ". . . . . ." "cal cal power power power power"; padding-bottom: 28px; }
+/* swept blades */
+[data-skin="sith"] #deco i:nth-child(1), [data-skin="sith"] #deco i:nth-child(2) { top: 12%; bottom: 22%; width: 26%;
+  background: linear-gradient(#ff2a2a, #4a0508); clip-path: polygon(0 0, 100% 40%, 30% 52%, 70% 100%, 0 70%); opacity: .75; }
+[data-skin="sith"] #deco i:nth-child(1) { left: 0; }
+[data-skin="sith"] #deco i:nth-child(2) { right: 0; transform: scaleX(-1); }
+[data-skin="sith"] #help { justify-self: start; background: #1d0d10; color: #ff2a2a; transform: rotate(45deg) scale(.82); border-radius: 4px; }
+[data-skin="sith"] main { color: #fff; }
+[data-skin="sith"] #speed { font-size: min(34vw, 20vh); font-style: italic; text-shadow: 0 0 24px #ff2a2a; }
+[data-skin="sith"] .bar { width: 100%; height: 26px; background: #2a0c0f; transform: skewX(-24deg); }
+[data-skin="sith"] #fill { background: #ff2a2a; }
+[data-skin="sith"] #calibrate, [data-skin="sith"] #power { border-radius: 0; min-height: 112px; }
+[data-skin="sith"] #calibrate { font-size: 0; color: #ff7a72; background: #1d0d10; clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); }
+[data-skin="sith"] #calibrate::after { content: 'CALIB'; font-size: 21px; margin-right: 14%; }
+[data-skin="sith"] #power { background: #8e0f12; clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
+[data-skin="sith"] #power.on { background: #ff2a2a; color: #1a0203; }
+
+/* Engine-on contrast (app.css's #power.on sets dark green text). */
+[data-skin="levers"] #power.on { background: #3a2a20; color: #ffd9c8; }
+[data-skin="gauge"] #power.on { color: #fff; }
+[data-skin="gauge"] #units { color: #5f5a50; }
+[data-skin="scout"] #calibrate, [data-skin="scout"] #help { color: #ecdfd2; }
+
+/* ================ Busy, dystopian skins ================
+   Backdrops are flat art in greebles/ and never take taps. Real controls all
+   share one look, a bright outline and glow, so they stand out from the clutter. */
+:root[data-skin="salvage"] { --bg: #2a1d15; --panel: #241a13; --text: #f0dcc2; --muted: #c2a583; --accent: #ff9a2e; --warn: #ff8a70; }
+:root[data-skin="curfew"] { --bg: #15181a; --panel: #23282c; --text: #e3e8ea; --muted: #9aa4aa; --accent: #ff453a; --warn: #ffb347; }
+:root[data-skin="ashfall"] { --bg: #241a13; --panel: #2e2119; --text: #ffe3c4; --muted: #cda57f; --accent: #ffc163; --warn: #ff7a5c; }
+:root[data-skin="blackmarket"] { --bg: #0a0f0c; --panel: #121a15; --text: #d6ffe2; --muted: #82b595; --accent: #6dff9a; --warn: #ff6a5a; }
+
+:is([data-skin="salvage"], [data-skin="curfew"], [data-skin="ashfall"], [data-skin="blackmarket"]) body { background: var(--bg) center / 100% 100% no-repeat; }
+[data-skin="salvage"] body { background-image: url(greebles/salvage.svg); }
+[data-skin="curfew"] body { background-image: url(greebles/curfew.svg); }
+[data-skin="ashfall"] body { background-image: url(greebles/ashfall.svg); }
+[data-skin="blackmarket"] body { background-image: url(greebles/blackmarket.svg); }
+
+:is([data-skin="salvage"], [data-skin="curfew"], [data-skin="ashfall"], [data-skin="blackmarket"]) :is(#power, #calibrate, #help) {
+  background: var(--panel); color: var(--accent); border: 3px solid var(--accent);
+  box-shadow: 0 0 0 4px #000c, 0 0 14px 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+:is([data-skin="salvage"], [data-skin="curfew"], [data-skin="ashfall"], [data-skin="blackmarket"]) #power.on { background: var(--accent); color: #0d0906; }
+:is([data-skin="salvage"], [data-skin="curfew"], [data-skin="ashfall"], [data-skin="blackmarket"]) #lamps { background: #000c; border-radius: 4px; padding: 6px 0; }
+:is([data-skin="salvage"], [data-skin="curfew"], [data-skin="ashfall"], [data-skin="blackmarket"]) #version { background: #000c; padding: 0 4px; }
+
+/* 7. Salvage Yard: crooked patched screen, big start on the right */
+[data-skin="salvage"] #app { grid-template-areas:
+  "help lamps lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  ". . . . . ." "cal cal power power power power"; padding: max(12px, env(safe-area-inset-top)) 30px 34px; }
+[data-skin="salvage"] #help { border-radius: 4px; }
+[data-skin="salvage"] main { align-self: center; height: 86%; background: #120c08; color: #ff9a2e; border: 8px solid #5d4a3a;
+  outline: 2px solid #1a100a; transform: rotate(-1.6deg); box-shadow: 0 12px 20px #000a, inset 0 0 40px #000; }
+[data-skin="salvage"] .bar { background: #2b1c10; }
+[data-skin="salvage"] #power, [data-skin="salvage"] #calibrate { border-radius: 6px; min-height: 104px; }
+[data-skin="salvage"] #calibrate { font-size: 0; }
+[data-skin="salvage"] #calibrate::after { content: 'CALIB'; font-size: 20px; }
+
+/* 8. Curfew: occupation-issue console, full-width start */
+[data-skin="curfew"] body { font-family: ui-monospace, Menlo, Consolas, monospace; }
+[data-skin="curfew"] #app { grid-template-areas:
+  "lamps lamps lamps lamps lamps help" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  ". cal cal cal cal ." "power power power power power power"; padding: max(12px, env(safe-area-inset-top)) 30px 56px; }
+[data-skin="curfew"] #help { border-radius: 0; }
+[data-skin="curfew"] main { align-self: center; height: 88%; background: #07090a; color: #e3e8ea; border: 2px solid #6d767d;
+  border-left: 12px solid #a4241c; box-shadow: 0 0 0 6px #000b; position: relative; }
+[data-skin="curfew"] main::before { content: 'RIDER TRACKED'; position: absolute; top: 8px; left: 10px; color: #ff453a; font-size: 11px; font-weight: 700; letter-spacing: .2em; }
+[data-skin="curfew"] .bar { background: #1c2124; }
+[data-skin="curfew"] #fill { background: #ff453a; }
+[data-skin="curfew"] #calibrate { border-radius: 0; min-height: 60px; font-size: 20px; }
+[data-skin="curfew"] #power { border-radius: 0; min-height: 104px; }
+
+/* 9. Ashfall: cracked glass, round ignition in the middle */
+[data-skin="ashfall"] #app { grid-template-areas:
+  "lamps lamps lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  ". . . . . ." "cal cal power power help help"; padding: max(12px, env(safe-area-inset-top)) 28px 40px; align-items: center; }
+[data-skin="ashfall"] main { position: relative; align-self: stretch; background: #140d08e8; color: #ffc163;
+  clip-path: polygon(0 4%, 7% 0, 93% 2%, 100% 8%, 97% 94%, 90% 100%, 6% 97%, 0 90%); }
+/* cracks stay in the corners, clear of the number */
+[data-skin="ashfall"] main::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55; background:
+  linear-gradient(32deg, transparent 49.7%, #ffe9cf 50%, transparent 50.3%) 0 100% / 34% 22% no-repeat,
+  linear-gradient(-58deg, transparent 49.6%, #ffe9cf 50%, transparent 50.4%) 100% 0 / 42% 26% no-repeat,
+  linear-gradient(-22deg, transparent 49.5%, #ffe9cf 50%, transparent 50.5%) 100% 8% / 30% 10% no-repeat; }
+[data-skin="ashfall"] .bar { background: #2b1b0e; }
+[data-skin="ashfall"] #power, [data-skin="ashfall"] #calibrate, [data-skin="ashfall"] #help {
+  justify-self: center; width: 100%; max-width: 15vh; height: auto; aspect-ratio: 1; min-height: 0; border-radius: 50%; }
+[data-skin="ashfall"] #calibrate, [data-skin="ashfall"] #help { width: 80%; }
+[data-skin="ashfall"] #calibrate { font-size: 0; }
+[data-skin="ashfall"] #calibrate::after { content: 'CAL'; font-size: 18px; }
+
+/* 10. Black Market: stacked controls beside the cable run */
+[data-skin="blackmarket"] body { font-family: ui-monospace, Menlo, Consolas, monospace; }
+[data-skin="blackmarket"] #app { grid-template-areas:
+  "help lamps lamps lamps lamps lamps" "alert alert alert alert alert alert" "screen screen screen screen screen screen"
+  "power power power power power power" "cal cal cal cal cal cal"; padding: max(12px, env(safe-area-inset-top)) 54px 30px 24px; }
+[data-skin="blackmarket"] #lamps .lamp { font-size: 8px; letter-spacing: 0; }
+[data-skin="blackmarket"] main { background: #050a07ee; color: #6dff9a; border: 1px solid #3c8a5a; box-shadow: 0 0 0 5px #000b;
+  clip-path: none; margin-bottom: 4px; }
+[data-skin="blackmarket"] #speed { text-shadow: 3px 0 #ff2a6a88, -3px 0 #2ac8ff88; }
+[data-skin="blackmarket"] .bar { background: #10261a; }
+[data-skin="blackmarket"] #fill { background: #6dff9a; }
+[data-skin="blackmarket"] #help, [data-skin="blackmarket"] #power, [data-skin="blackmarket"] #calibrate { border-radius: 3px; }
+[data-skin="blackmarket"] #calibrate { min-height: 68px; font-size: 22px; }
+
+/* Leave bands of hull showing above and below each screen. */
+[data-skin="salvage"] main, [data-skin="curfew"] main { height: 68%; }
+[data-skin="ashfall"] main, [data-skin="blackmarket"] main { align-self: center; height: 68%; }

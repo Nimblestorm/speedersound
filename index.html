@@ -13,9 +13,12 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="skins.css">
 </head>
 <body>
 <div id="app">
+  <div id="deco" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div id="lamps" aria-hidden="true"></div>
   <header id="status" aria-live="polite"></header>
   <main>
     <div id="speed" role="button" aria-label="Speed, tap to change units">0</div>
@@ -43,8 +46,15 @@
   <p class="note warn" id="standaloneNote" hidden>Open from the Home Screen icon for full screen and screen-lock protection.</p>
   <p class="note">Problems? Tap <b>?</b>, then <b>Copy report</b>, and send it to Kiousu.</p>
   <button id="gotit" class="big">Got it</button>
+  <button id="showskins" class="big secondary">Skins</button>
   <button id="showdiag" class="big secondary">Diagnostics</button>
   <button id="resettop" class="big secondary">Reset top speed (<span id="learned">none</span>)</button>
+</section>
+
+<section id="skins" class="overlay" hidden>
+  <h2>Skins</h2>
+  <div id="skinlist"></div>
+  <button id="closeskins" class="big secondary">Close</button>
 </section>
 
 <section id="diag" class="overlay" hidden>
